@@ -11,8 +11,8 @@ export default function AdminMaterials() {
   const [customDirectories, setCustomDirectories] = useState<CustomDirectory[]>([]);
   const [units, setUnits] = useState<Unit[]>([]);
   const [words, setWords] = useState<Word[]>([]);
-  const [selectedGrade, setSelectedGrade] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('');
+  const [selectedGrade, setSelectedGrade] = useState<number | ''>('');
+  const [selectedSubject, setSelectedSubject] = useState<number | ''>('');
   const [selectedVersion, setSelectedVersion] = useState<number | null>(null);
   const [selectedUnit, setSelectedUnit] = useState<Unit | null>(null);
   const [selectedCustomDirectory, setSelectedCustomDirectory] = useState<CustomDirectory | null>(null);
@@ -74,8 +74,8 @@ export default function AdminMaterials() {
   };
 
   const loadUnits = async () => {
-    const gradeId = selectedGrade ? parseInt(selectedGrade) : undefined;
-    const subjectId = selectedSubject ? parseInt(selectedSubject) : undefined;
+    const gradeId = selectedGrade ? Number(selectedGrade) : undefined;
+    const subjectId = selectedSubject ? Number(selectedSubject) : undefined;
     const versionId = selectedVersion !== null ? selectedVersion : undefined;
     console.log('loadUnits params:', { gradeId, subjectId, versionId });
     const response = await materialsApi.getUnits(subjectId, versionId, true, gradeId);
@@ -129,8 +129,8 @@ export default function AdminMaterials() {
       meaning: newWord.meaning.trim(),
       unit_id: selectedUnit.id,
       directory_id: selectedCustomDirectory?.id || null,
-      grade_id: selectedGrade,
-      subject_id: selectedSubject,
+      grade_id: selectedGrade ? Number(selectedGrade) : 0,
+      subject_id: selectedSubject ? Number(selectedSubject) : 0,
       version_id: selectedVersion || null,
     });
     
@@ -147,8 +147,8 @@ export default function AdminMaterials() {
     const response = await materialsApi.getWords(
       unitId, 
       directoryId, 
-      selectedGrade ? parseInt(selectedGrade) : undefined,
-      selectedSubject ? parseInt(selectedSubject) : undefined,
+      selectedGrade ? Number(selectedGrade) : undefined,
+      selectedSubject ? Number(selectedSubject) : undefined,
       selectedVersion !== null ? selectedVersion : undefined
     );
     if (response.success && response.data) {
@@ -177,7 +177,7 @@ export default function AdminMaterials() {
     setSelectedUnit(null);
     setSelectedCustomDirectory(null);
     setWords([]);
-    const gradeId = selectedGrade ? parseInt(selectedGrade) : undefined;
+    const gradeId = selectedGrade ? Number(selectedGrade) : undefined;
     const response = materialsApi.getUnits(subjectId, undefined, true, gradeId);
     response.then(res => {
       if (res.success && res.data) {
@@ -192,8 +192,8 @@ export default function AdminMaterials() {
     setSelectedUnit(null);
     setSelectedCustomDirectory(null);
     setWords([]);
-    const gradeId = selectedGrade ? parseInt(selectedGrade) : undefined;
-    const subjectId = selectedSubject ? parseInt(selectedSubject) : undefined;
+    const gradeId = selectedGrade ? Number(selectedGrade) : undefined;
+    const subjectId = selectedSubject ? Number(selectedSubject) : undefined;
     const response = materialsApi.getUnits(subjectId, newVersionId !== null ? newVersionId : undefined, true, gradeId);
     response.then(res => {
       if (res.success && res.data) {
@@ -310,7 +310,7 @@ export default function AdminMaterials() {
     }
   };
 
-  const handleDeleteItem = async (type: 'grade' | 'subject' | 'class' | 'unit' | 'customDirectory', item: any) => {
+  const handleDeleteItem = async (type: 'grade' | 'subject' | 'version' | 'unit' | 'customDirectory', item: any) => {
     if (!confirm(`确定删除"${item.name}"吗？`)) return;
     
     let response;
@@ -614,13 +614,13 @@ export default function AdminMaterials() {
                 {selectedGrade && (
                   <div className="flex items-center gap-1">
                     <button
-                      onClick={() => setEditingItem({ type: 'grade', item: grades.find(g => g.id === selectedGrade)! })}
+                      onClick={() => setEditingItem({ type: 'grade', item: grades.find(g => g.id === Number(selectedGrade))! })}
                       className="p-2 text-blue-400 hover:text-blue-300 hover:bg-blue-500/20 rounded transition-all"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDeleteItem('grade', grades.find(g => g.id === selectedGrade)! )}
+                      onClick={() => handleDeleteItem('grade', grades.find(g => g.id === Number(selectedGrade))! )}
                       className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded transition-all"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -656,13 +656,13 @@ export default function AdminMaterials() {
                 {selectedSubject && (
                   <div className="flex items-center gap-1">
                     <button
-                      onClick={() => setEditingItem({ type: 'subject', item: subjects.find(s => s.id === selectedSubject)! })}
+                      onClick={() => setEditingItem({ type: 'subject', item: subjects.find(s => s.id === Number(selectedSubject))! })}
                       className="p-2 text-blue-400 hover:text-blue-300 hover:bg-blue-500/20 rounded transition-all"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDeleteItem('subject', subjects.find(s => s.id === selectedSubject)! )}
+                      onClick={() => handleDeleteItem('subject', subjects.find(s => s.id === Number(selectedSubject))! )}
                       className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/20 rounded transition-all"
                     >
                       <Trash2 className="w-4 h-4" />

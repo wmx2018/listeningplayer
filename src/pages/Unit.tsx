@@ -8,9 +8,9 @@ export type DictationMode = 'normal' | 'order' | 'random' | 'reverse';
 
 function WordCard({ word, wrongWordIds, onSpeak, onToggleWrong, isChinese }: {
   word: Word;
-  wrongWordIds: Set<string>;
+  wrongWordIds: Set<number>;
   onSpeak: (word: string) => void;
-  onToggleWrong: (wordId: string) => void;
+  onToggleWrong: (wordId: number) => void;
   isChinese?: boolean;
 }) {
   return (
@@ -90,7 +90,7 @@ export default function Unit() {
   const [isPaused, setIsPaused] = useState(false);
   const [hideWords, setHideWords] = useState(false);
   const [revealWord, setRevealWord] = useState(false);
-  const [wrongWordIds, setWrongWordIds] = useState<Set<string>>(new Set());
+  const [wrongWordIds, setWrongWordIds] = useState<Set<number>>(new Set());
   const [columnCount, setColumnCount] = useState(1);
   const [useMultiColumn, setUseMultiColumn] = useState(false);
   const [isEnglishSubject, setIsEnglishSubject] = useState(false);
@@ -202,7 +202,7 @@ export default function Unit() {
   const loadWrongWords = async () => {
     const response = await wrongWordsApi.getWrongWords();
     if (response.success && response.data) {
-      setWrongWordIds(new Set(response.data.map(w => w.word_id)));
+      setWrongWordIds(new Set(response.data.map(w => Number(w.word_id))));
     }
   };
 
@@ -308,14 +308,14 @@ export default function Unit() {
     }
   };
 
-  const toggleWrongWord = async (wordId: string) => {
+  const toggleWrongWord = async (wordId: number) => {
     const newWrongIds = new Set(wrongWordIds);
     if (newWrongIds.has(wordId)) {
       newWrongIds.delete(wordId);
       await wrongWordsApi.removeWrongWord(wordId);
     } else {
       newWrongIds.add(wordId);
-      await wrongWordsApi.addWrongWord(wordId, id!);
+      await wrongWordsApi.addWrongWord(wordId, Number(id!));
     }
     setWrongWordIds(newWrongIds);
   };

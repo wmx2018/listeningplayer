@@ -8,7 +8,7 @@ export type DictationMode = 'order' | 'random';
 
 export default function WrongWords() {
   const [wrongWords, setWrongWords] = useState<WrongWord[]>([]);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
   const [mode, setMode] = useState<'normal' | DictationMode>('normal');
   const [countdown, setCountdown] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -33,7 +33,7 @@ export default function WrongWords() {
     const response = await wrongWordsApi.getWrongWords();
     if (response.success && response.data) {
       setWrongWords(response.data);
-      setSelectedIds(new Set(response.data.map(w => w.word_id)));
+      setSelectedIds(new Set(response.data.map(w => Number(w.word_id))));
     }
   };
 
@@ -48,7 +48,7 @@ export default function WrongWords() {
   }, []);
 
   const startDictation = useCallback((isOrder: boolean) => {
-    const selectedWords = wrongWords.filter(w => selectedIds.has(w.word_id)).map(w => w.word);
+    const selectedWords = wrongWords.filter(w => selectedIds.has(Number(w.word_id))).map(w => w.word);
     if (selectedWords.length === 0) {
       alert('请先选择要听写的错题');
       return;
@@ -112,7 +112,7 @@ export default function WrongWords() {
     setCountdown(0);
   };
 
-  const toggleSelect = (wordId: string) => {
+  const toggleSelect = (wordId: number) => {
     const newSelected = new Set(selectedIds);
     if (newSelected.has(wordId)) {
       newSelected.delete(wordId);
@@ -126,11 +126,11 @@ export default function WrongWords() {
     if (selectedIds.size === wrongWords.length) {
       setSelectedIds(new Set());
     } else {
-      setSelectedIds(new Set(wrongWords.map(w => w.word_id)));
+      setSelectedIds(new Set(wrongWords.map(w => Number(w.word_id))));
     }
   };
 
-  const handleRemove = async (wordId: string) => {
+  const handleRemove = async (wordId: number) => {
     await wrongWordsApi.removeWrongWord(wordId);
     loadWrongWords();
   };
@@ -276,10 +276,10 @@ export default function WrongWords() {
                   >
                     <div className="flex items-start gap-3">
                       <button
-                        onClick={() => toggleSelect(wrongWord.word_id)}
+                        onClick={() => toggleSelect(Number(wrongWord.word_id))}
                         className="mt-1"
                       >
-                        {selectedIds.has(wrongWord.word_id) ? (
+                        {selectedIds.has(Number(wrongWord.word_id)) ? (
                           <CheckSquare className="w-5 h-5 text-blue-500" />
                         ) : (
                           <Square className="w-5 h-5 text-slate-300" />
@@ -309,7 +309,7 @@ export default function WrongWords() {
                           <Volume2 className="w-5 h-5" />
                         </button>
                         <button
-                          onClick={() => handleRemove(wrongWord.word_id)}
+                          onClick={() => handleRemove(Number(wrongWord.word_id))}
                           className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
                         >
                           <Trash2 className="w-5 h-5" />

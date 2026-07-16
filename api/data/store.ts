@@ -137,7 +137,7 @@ export const words: Word[] = [
 export const wrongWords: WrongWord[] = [];
 
 export const settings: Setting[] = [
-  { id: '1', default_read_times: 3, default_interval_seconds: 5, updated_at: now },
+  { id: 1, default_read_times: 3, default_interval_seconds: 5, updated_at: now },
 ];
 
 export const userSettings: UserSetting[] = [];
