@@ -1,0 +1,17 @@
+name: Deploy Pages
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Node 18
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+      - run: npm i
+      - run: npm run build
+      - name: 部署Pages
+        uses: gitee/pages-deploy@v1
+        with:
+          folder: dist
