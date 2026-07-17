@@ -486,12 +486,51 @@ curl http://localhost:3001/api/health
 
 项目已配置 Vercel Serverless 部署支持，可一键部署到 Vercel 平台。
 
-#### 步骤1：准备数据库
+#### 步骤1：准备数据库（中国大陆可用方案）
 
-使用 MySQL 云数据库服务（如 Vercel Storage、AWS RDS、阿里云 RDS 等），创建数据库并导入初始化脚本：
+**方案一：TiDB Cloud Serverless（推荐，完全免费）**
+
+TiDB Cloud 是 PingCAP 出品的云数据库服务，**完全兼容 MySQL 协议**，提供免费的 Serverless Tier，中国大陆可正常访问。
+
+1. 访问 https://tidbcloud.com/ 注册账号
+2. 创建 **Serverless Tier** 集群（选择全球区域）
+3. 获取连接信息：
+   - 点击集群 → **Connect** → 选择 **Standard Connection**
+   - 记录 Host、Port、User、Password
+
+4. 导入初始化脚本：
+   ```bash
+   mysql -u your_user -h your_host -P 4000 -p listening_player < api/config/init.sql
+   ```
+
+**方案二：阿里云 RDS MySQL（免费试用）**
+
+1. 访问 https://www.aliyun.com/product/rds/mysql
+2. 购买实例，选择免费试用或按量付费
+3. 创建数据库 `listening_player`
+4. 导入初始化脚本
+
+**方案三：本地 MySQL + Cloudflare Tunnel（零成本）**
+
+在本地运行 MySQL，通过 Cloudflare Tunnel 暴露到公网：
 
 ```bash
-mysql -u your_user -h your_host -p your_database < api/config/init.sql
+# 安装 Cloudflare Tunnel
+curl -L --output cloudflared.exe https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe
+
+# 登录并创建隧道
+cloudflared tunnel login
+cloudflared tunnel create listening-player
+
+# 创建配置文件
+echo "tunnel: listening-player" > tunnel.yml
+echo "credentials-file: ~/.cloudflared/your-tunnel-id.json" >> tunnel.yml
+echo "ingress:" >> tunnel.yml
+echo "  - hostname: db.your-domain.com" >> tunnel.yml
+echo "    service: tcp://localhost:3306" >> tunnel.yml
+
+# 运行隧道
+cloudflared tunnel run listening-player
 ```
 
 #### 步骤2：配置环境变量
@@ -504,7 +543,7 @@ mysql -u your_user -h your_host -p your_database < api/config/init.sql
 | DB_USER | 数据库用户名 |
 | DB_PASSWORD | 数据库密码 |
 | DB_NAME | listening_player |
-| DB_PORT | 3306 |
+| DB_PORT | 3306（TiDB Cloud 为 4000） |
 
 #### 步骤3：部署到 Vercel
 
@@ -532,6 +571,81 @@ vercel --prod
 - 后端 API 通过 Serverless Function 运行
 - 所有 `/api/*` 请求自动路由到 `api/index.ts`
 - 支持自动 HTTPS 和全球 CDN 加速
+
+### 6.7 国内云平台部署方案
+
+#### 阿里云部署
+
+1. 创建 **ECS 实例**（推荐学生机，约 9.9 元/月）
+2. 安装 Node.js、MySQL、Nginx
+3. 部署项目：
+
+```bash
+# 安装依赖
+pnpm install
+
+# 构建前端
+pnpm run build
+
+# 启动后端
+pm2 start --name listening-player "node --import tsx api/server.ts"
+```
+
+4. 配置 Nginx 反向代理
+
+#### 腾讯云部署
+
+1. 创建 **云服务器 CVM**（学生机约 9.9 元/月）
+2. 安装 Node.js、MySQL
+3. 使用 PM2 管理进程
+
+### 6.8 本地部署 + Cloudflare Tunnel（零成本外网访问）
+
+适合个人使用或小规模测试：
+
+#### 步骤1：本地运行服务
+
+```bash
+# 安装依赖
+pnpm install
+
+# 启动后端（需要本地 MySQL）
+pnpm run server:dev
+
+# 启动前端（或先构建）
+pnpm run client:dev
+```
+
+#### 步骤2：配置 Cloudflare Tunnel
+
+```bash
+# 安装 Cloudflare Tunnel
+cloudflared tunnel login
+
+# 创建隧道
+cloudflared tunnel create listening-player
+
+# 创建配置文件 tunnel.yml
+tunnel: listening-player
+credentials-file: ~/.cloudflared/your-tunnel-id.json
+ingress:
+  - hostname: your-domain.com
+    service: http://localhost:3001
+  - service: http_status:404
+
+# 运行隧道
+cloudflared tunnel run listening-player
+```
+
+#### 步骤3：配置 DNS
+
+在 Cloudflare 中为域名添加 CNAME 记录：
+- Name: `your-domain.com`
+- Target: `your-tunnel-id.cfargotunnel.com`
+
+#### 步骤4：访问
+
+访问 `https://your-domain.com` 即可使用应用
 
 ---
 

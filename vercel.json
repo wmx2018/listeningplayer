@@ -8,5 +8,10 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "buildCommand": "DISABLE_PNPM_HOOK=true pnpm run build",
+  "installCommand": "DISABLE_PNPM_HOOK=true pnpm install",
+  "env": {
+    "DISABLE_PNPM_HOOK": "true"
+  }
 }
